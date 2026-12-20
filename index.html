@@ -39,13 +39,21 @@ html,body{margin:0;height:100%;background:#08090b;color:#eceef2;font:14px/1.5 In
   const save = mode => { try { localStorage.setItem(KEY, JSON.stringify({ mode, at: Date.now() })); } catch (e) {} };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   // This browser could not show Pocket inside the app last time: open it directly (retry inside once a week).
+  if (/[?&]frame\b/.test(location.search)) saved = null; // ?frame forces a new try inside the app
   if (saved && saved.mode === 'direct' && Date.now() - saved.at < WEEK) { location.replace(EXEC); return; }
+  // Google's notice bar sits above Pocket inside the frame: shift the frame up by its height to hide it.
+  const fit = h => {
+    const bar = Math.round(app.getBoundingClientRect().height - h);
+    if (bar > 0 && bar < 200) { app.style.top = -bar + 'px'; app.style.height = 'calc(100% + ' + bar + 'px)'; }
+  };
   let ready = false;
   addEventListener('message', e => {
     let host = '';
     try { host = new URL(e.origin).hostname; } catch (err) {}
     if (!/\.googleusercontent\.com$/.test(host)) return;
-    if (e.data && e.data.pocket === 'ready' && !ready) {
+    if (!e.data || !e.data.pocket) return;
+    if (typeof e.data.h === 'number') fit(e.data.h);
+    if (e.data.pocket === 'ready' && !ready) {
       ready = true; save('frame');
       app.classList.add('on'); splash.classList.add('off');
     }
