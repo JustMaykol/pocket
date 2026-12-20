@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<meta name="robots" content="noindex">
+<title>Pocket</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1LJ5bvTt1E6tqV0UkTmdeqKexroAaSt1Y">
+<link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1JxRsI7b72WlutaIFA4FdyuiL-IwH9hiW">
+<style>
+html,body{margin:0;height:100%;background:#08090b;color:#eceef2;font:14px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s}
+#app.on{opacity:1}
+#splash{position:fixed;inset:0;display:grid;place-items:center;align-content:center;gap:18px;padding:24px;text-align:center;transition:opacity .35s}
+#splash.off{opacity:0;pointer-events:none}
+#splash svg{animation:breathe 2s ease-in-out infinite}
+#msg{margin:0;max-width:300px;color:#80858f;font-size:13px}
+#open{display:none;min-height:44px;padding:0 20px;align-items:center;border-radius:6px;background:#eceef2;color:#08090b;font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;text-decoration:none}
+#splash.fail #open{display:inline-flex}
+#splash.fail svg{animation:none}
+@keyframes breathe{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="splash">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="400 400 1132 1132" width="96" height="96" aria-hidden="true"><defs><linearGradient id="silver" x1="458" y1="620" x2="1474" y2="1480" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#eef0f7"/><stop offset="0.55" stop-color="#b9bfcd"/><stop offset="1" stop-color="#8e97ad"/></linearGradient><linearGradient id="bar" x1="604" y1="0" x2="1040" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e6b0bd"/><stop offset="0.62" stop-color="#d8a2ae"/><stop offset="0.75" stop-color="#c9cdd8"/><stop offset="1" stop-color="#9aa1b2"/></linearGradient><linearGradient id="glass" x1="458" y1="636" x2="1474" y2="1480" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1c1d22"/><stop offset="1" stop-color="#0b0c0f"/></linearGradient><linearGradient id="sheen" x1="700" y1="1300" x2="1250" y2="520" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient><clipPath id="pk"><path d="M520 636 H1414 Q1474 636 1474 696 V1226 Q1474 1270 1430 1290 L1000 1474 Q966 1488 932 1474 L502 1290 Q458 1270 458 1226 V696 Q458 636 520 636 Z"/></clipPath></defs><path d="M520 636 H1414 Q1474 636 1474 696 V1226 Q1474 1270 1430 1290 L1000 1474 Q966 1488 932 1474 L502 1290 Q458 1270 458 1226 V696 Q458 636 520 636 Z" fill="url(#glass)"/><polygon points="1060,620 1300,620 760,1500 520,1500" fill="url(#sheen)" clip-path="url(#pk)"/><rect x="602" y="488" width="736" height="58" rx="29" fill="#121318"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M444 566 V444 H570" stroke="#d98f9e" stroke-width="22"/><path d="M1362 1486 H1488 V1364" stroke="#d98f9e" stroke-width="22"/><rect x="602" y="488" width="736" height="58" rx="29" stroke="url(#silver)" stroke-width="18"/><rect x="618" y="502" width="420" height="30" rx="15" fill="url(#bar)" stroke="none"/><path d="M520 636 H1414 Q1474 636 1474 696 V1226 Q1474 1270 1430 1290 L1000 1474 Q966 1488 932 1474 L502 1290 Q458 1270 458 1226 V696 Q458 636 520 636 Z" stroke="url(#silver)" stroke-width="32"/><path d="M466 768 H1466" stroke="url(#silver)" stroke-width="32"/></g></svg>
+<p id="msg">Loading Pocket…</p>
+<a id="open" href="https://script.google.com/macros/s/AKfycbwTvKkporPPeKkGSRSrlBVt9KN_hb9g9vUy-M7MfdqDjunp5nwOx0hELNrWWZ1CREtt/exec">Open Pocket</a>
+</div>
+<iframe id="app" title="Pocket" src="https://script.google.com/macros/s/AKfycbwTvKkporPPeKkGSRSrlBVt9KN_hb9g9vUy-M7MfdqDjunp5nwOx0hELNrWWZ1CREtt/exec"></iframe>
+<script>
+(() => {
+  const app = document.getElementById('app'), splash = document.getElementById('splash');
+  let ready = false;
+  addEventListener('message', e => {
+    if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
+    if (e.data && e.data.pocket === 'ready' && !ready) {
+      ready = true; app.classList.add('on'); splash.classList.add('off');
+    }
+  });
+  setTimeout(() => {
+    if (ready) return;
+    splash.classList.add('fail');
+    document.getElementById('msg').textContent = 'Google needs you to sign in again. Open Pocket, sign in, then come back: next time it opens here directly.';
+  }, 15000);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
