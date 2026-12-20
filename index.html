@@ -18,8 +18,6 @@ html,body{margin:0;height:100%;background:#08090b;color:#eceef2;font:14px/1.5 In
 #splash svg{animation:breathe 2s ease-in-out infinite}
 #msg{margin:0;max-width:300px;color:#80858f;font-size:13px}
 #open{display:none;min-height:44px;padding:0 20px;align-items:center;border-radius:6px;background:#eceef2;color:#08090b;font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;text-decoration:none}
-#splash.fail #open{display:inline-flex}
-#splash.fail svg{animation:none}
 @keyframes breathe{50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -30,23 +28,35 @@ html,body{margin:0;height:100%;background:#08090b;color:#eceef2;font:14px/1.5 In
 <p id="msg">Loading Pocket…</p>
 <a id="open" href="https://script.google.com/macros/s/AKfycbwTvKkporPPeKkGSRSrlBVt9KN_hb9g9vUy-M7MfdqDjunp5nwOx0hELNrWWZ1CREtt/exec">Open Pocket</a>
 </div>
-<iframe id="app" title="Pocket" src="https://script.google.com/macros/s/AKfycbwTvKkporPPeKkGSRSrlBVt9KN_hb9g9vUy-M7MfdqDjunp5nwOx0hELNrWWZ1CREtt/exec"></iframe>
+<iframe id="app" title="Pocket"></iframe>
 <script>
 (() => {
+  const EXEC = document.getElementById('open').href;
   const app = document.getElementById('app'), splash = document.getElementById('splash');
+  const KEY = 'pocket-open-mode', WEEK = 7 * 864e5;
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  const save = mode => { try { localStorage.setItem(KEY, JSON.stringify({ mode, at: Date.now() })); } catch (e) {} };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // This browser could not show Pocket inside the app last time: open it directly (retry inside once a week).
+  if (saved && saved.mode === 'direct' && Date.now() - saved.at < WEEK) { location.replace(EXEC); return; }
   let ready = false;
   addEventListener('message', e => {
-    if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
+    let host = '';
+    try { host = new URL(e.origin).hostname; } catch (err) {}
+    if (!/\.googleusercontent\.com$/.test(host)) return;
     if (e.data && e.data.pocket === 'ready' && !ready) {
-      ready = true; app.classList.add('on'); splash.classList.add('off');
+      ready = true; save('frame');
+      app.classList.add('on'); splash.classList.add('off');
     }
   });
+  app.src = EXEC;
   setTimeout(() => {
     if (ready) return;
-    splash.classList.add('fail');
-    document.getElementById('msg').textContent = 'Google needs you to sign in again. Open Pocket, sign in, then come back: next time it opens here directly.';
-  }, 15000);
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    save('direct');
+    document.getElementById('msg').textContent = 'Opening Pocket…';
+    location.replace(EXEC);
+  }, 7000);
 })();
 </script>
 </body>
